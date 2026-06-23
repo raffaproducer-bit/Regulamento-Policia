@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regulamento Polícia - Wanted Bahia</title>
+
+<style>
+:root {
+    --cor-principal: #ffffff;
+    --cor-fundo: #0c0c0e;
+    --cor-sidebar: #121214;
+    --cor-card: #1c1c1f;
+    --cor-texto: #f1f2f6;
+    --cor-texto-secundario: #8a8d98;
+    --cor-borda: #1f1f23;
+    --cor-destaque: #3b82f6;
+    --cor-perigo: #ff4757;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    display: flex;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.1);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--cor-borda);
+    border-radius: 10px;
+}
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 280px;
+    height: 100vh;
+    background: var(--cor-sidebar);
+    border-right: 1px solid var(--cor-borda);
+    overflow-y: auto;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px 0;
+    margin-bottom: 5px;
+    text-align: center;
+}
+
+.logo img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--cor-borda);
+    background: var(--cor-card);
+    cursor: pointer;
+}
+
+.logo h2 {
+    color: #ffffff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* Créditos */
+.creditos {
+    margin-top: auto;
+    padding-top: 20px;
+    font-size: 0.75rem;
+    color: var(--cor-texto-secundario);
+    text-align: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.02);
+    font-weight: 500;
+}
+
+/* Controle de Modo (Leitor / Editor) */
+.modo-seletor {
+    display: none;
+    background: var(--cor-card);
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    padding: 4px;
+    margin-bottom: 10px;
+}
+
+body.modo-editor-ativo .modo-seletor {
+    display: flex;
+}
+
+.modo-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--cor-texto-secundario);
+    padding: 8px 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.modo-btn.active {
+    background: var(--cor-destaque);
+    color: white;
+}
+
+.admin-only {
+    display: none !important;
+}
+
+body.modo-editor-ativo .admin-only {
+    display: flex !important;
+}
+body.modo-editor-ativo .admin-only.btn-acao {
+    display: inline-block !important;
+}
+body.modo-editor-ativo .menu-item-container:hover .btn-deletar-cat {
+    display: block !important;
+}
+
+.sidebar button.admin-btn {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 6px;
+    background: var(--cor-card);
+    color: var(--cor-texto-secundario);
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.sidebar button.admin-btn:hover {
+    background: #27272a;
+    color: #ffffff;
+}
+
+.menu-section-title {
+    color: var(--cor-destaque);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 8px;
+    margin-top: 10px;
+}
+
+.menu-categorias {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.menu-item-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.menu-item-container:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.menu-categorias button.cat-btn {
+    flex-grow: 1;
+    background: transparent;
+    border: none;
+    color: var(--cor-texto-secundario);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: left;
+    padding: 10px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.menu-item-container.active {
+    background: rgba(59, 130, 246, 0.1);
+}
+
+.menu-item-container.active button.cat-btn {
+    color: var(--cor-destaque);
+    font-weight: 600;
+}
+
+.btn-deletar-cat {
+    background: transparent;
+    border: none;
+    color: var(--cor-texto-secundario);
+    padding: 0 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: none;
+}
+
+.btn-deletar-cat:hover {
+    color: var(--cor-perigo);
+}
+
+/* Main Content */
+.main {
+    margin-left: 280px;
+    padding: 40px 60px;
+    width: calc(100% - 280px);
+    max-width: 1000px;
+}
+
+.banner-container {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 30px;
+    border: 1px solid var(--cor-borda);
+    display: none;
+    background: var(--cor-sidebar);
+}
+
+.banner-container.active {
+    display: block;
+}
+
+.banner-container img {
+    width: 100%;
+    display: block;
+    object-fit: cover;
+    max-height: 250px;
+}
+
+.header-titulo {
+    display: flex;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.header-titulo h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Listagem de Artigos */
+.categoria {
+    margin-bottom: 40px;
+}
+
+.artigo-bloco {
+    margin-bottom: 30px;
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.artigo-bloco h3 {
+    color: #ffffff;
+    font-size: 1.35rem;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.artigo-texto {
+    font-size: 1rem;
+    color: #b3b3b3;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.acoes-bloco {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.btn-acao {
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.8rem;
+    background: var(--cor-card);
+    color: var(--cor-texto-secundario);
+    border: 1px solid var(--cor-borda);
+    transition: all 0.2s ease;
+}
+
+.btn-acao:hover {
+    background: #27272a;
+    color: #ffffff;
+}
+
+.btn-acao.editar {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--cor-destaque);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+
+.btn-acao.editar:hover {
+    background: var(--cor-destaque);
+    color: white;
+}
+
+.btn-acao.excluir {
+    background: rgba(255, 71, 87, 0.1);
+    color: var(--cor-perigo);
+    border-color: rgba(255, 71, 87, 0.2);
+}
+
+.btn-acao.excluir:hover {
+    background: var(--cor-perigo);
+    color: white;
+}
+
+/* Modais */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(4px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+}
+
+.modal-content {
+    background: var(--cor-sidebar);
+    width: 480px;
+    max-width: 90%;
+    padding: 30px;
+    border-radius: 12px;
+    position: relative;
+    border: 1px solid var(--cor-borda);
+}
+
+.close {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--cor-texto-secundario);
+}
+
+.close:hover {
+    color: var(--cor-texto);
+}
+
+.modal h2 {
+    margin-bottom: 25px;
+    color: #ffffff;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.modal-content input,
+.modal-content textarea {
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 6px;
+    background: var(--cor-card);
+    color: white;
+    font-size: 0.95rem;
+}
+
+.modal-content input:focus,
+.modal-content textarea:focus {
+    outline: none;
+    border-color: var(--cor-destaque);
+}
+
+.color-picker-group {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.color-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--cor-card);
+    padding: 8px 15px;
+    border-radius: 6px;
+    border: 1px solid var(--cor-borda);
+}
+
+.color-field label {
+    font-size: 0.85rem;
+    color: var(--cor-texto-secundario);
+}
+
+.color-field input[type="color"] {
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    border: none;
+    background: none;
+}
+
+.modal-content button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background: var(--cor-destaque);
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    body { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: relative; border-right: none; border-bottom: 1px solid var(--cor-borda); padding: 20px; }
+    .main { margin-left: 0; width: 100%; padding: 20px; }
+    .creditos { margin-top: 15px; padding-top: 10px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo">
+        <img id="logoPreview" src="https://via.placeholder.com/80" alt="Logo" onclick="mudarModo('editor')" title="Wanted Bahia">
+        <h2 id="corpName">Wanted Bahia</h2>
+    </div>
+
+    <div class="modo-seletor">
+        <button id="btnModoLeitor" class="modo-btn active" onclick="mudarModo('leitor')">📖 Leitor</button>
+        <button id="btnModoEditor" class="modo-btn" onclick="mudarModo('editor')">✏️ Editor</button>
+    </div>
+
+    <button class="admin-btn admin-only" onclick="abrirModalCadastro()">➕ Adicionar Item</button>
+    <button class="admin-btn admin-only" onclick="abrirConfig()">⚙ Configurações</button>
+
+    <div class="menu-section-title" id="menuSeçãoNome">Categorias</div>
+    <div id="menu" class="menu-categorias"></div>
+
+    <div class="creditos">
+        Desenvolvido por Rafael Jeday © Todos os direitos reservados.
+    </div>
+</div>
+
+<div class="main">
+    <div class="banner-container" id="bannerArea">
+        <img src="" id="bannerImg" alt="Banner Informativo">
+    </div>
+
+    <div class="header-titulo">
+        <h1 id="tituloCategoria">🌐 SEÇÃO</h1>
+    </div>
+
+    <div id="conteudoRegulamento"></div>
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <span class="close" onclick="fecharModal('modal')">✖</span>
+        <h2 id="modalTitulo">Novo Conteúdo</h2>
+        <input type="hidden" id="editIndex">
+        <input id="titulo" placeholder="Título do Artigo / Regra">
+        <textarea id="descricao" placeholder="Descrição detalhada..." rows="5"></textarea>
+        <input id="categoria" placeholder="Categoria (Ex: Diretrizes)">
+        <input id="imagem" placeholder="URL da imagem ou banner da seção (Opcional)">
+        <button id="btnSalvar" onclick="salvarConteudo()">SALVAR ARTIGO</button>
+    </div>
+</div>
+
+<div class="modal" id="config">
+    <div class="modal-content">
+        <span class="close" onclick="fecharModal('config')">✖</span>
+        <h2>Configurações do Painel</h2>
+        <input id="novoNome" placeholder="Nome da Corporação">
+        <input id="novaLogo" placeholder="URL do Emblema / Logo">
+
+        <div class="color-picker-group">
+            <div class="color-field"><label>Destaque</label><input type="color" id="corPrincipal"></div>
+            <div class="color-field"><label>Fundo</label><input type="color" id="corFundo"></div>
+            <div class="color-field"><label>Sidebar</label><input type="color" id="corSidebar"></div>
+            <div class="color-field"><label>Elementos</label><input type="color" id="corCard"></div>
+        </div>
+
+        <button onclick="salvarConfig()">SALVAR ALTERAÇÕES</button>
+    </div>
+</div>
+
+<script>
+let conteudos = JSON.parse(localStorage.getItem("conteudos")) || [];
+let categoriaAtiva = null;
+const senhaCorreta = "rafael2009";
+
+function mudarModo(modo) {
+    if (modo === 'editor') {
+        const senhaDigitada = prompt("Digite a senha para acessar as funções de Editor:");
+        if (senhaDigitada === senhaCorreta) {
+            document.body.classList.add("modo-editor-ativo");
+            document.getElementById("btnModoLeitor").classList.remove("active");
+            document.getElementById("btnModoEditor").classList.add("active");
+        } else {
+            alert("Senha incorreta! Retornando ao modo leitor.");
+            mudarModo('leitor');
+        }
+    } else {
+        document.body.classList.remove("modo-editor-ativo");
+        document.getElementById("btnModoLeitor").classList.add("active");
+        document.getElementById("btnModoEditor").classList.remove("active");
+    }
+    renderizar();
+}
+
+function slug(text) {
+    if (!text) return "";
+    return text.toString().toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, '-')
+        .replace(/[^\w-]/g, '');
+}
+
+function renderizar() {
+    const containerPrincipal = document.getElementById("conteudoRegulamento");
+    containerPrincipal.innerHTML = "";
+
+    if(conteudos.length === 0) {
+        containerPrincipal.innerHTML = "<p style='color: var(--cor-texto-secundario); font-style: italic;'>Nenhum regulamento ou diretriz cadastrada ainda.</p>";
+        document.getElementById("menu").innerHTML = "";
+        document.getElementById("bannerArea").classList.remove("active");
+        return;
+    }
+
+    const categories = [...new Set(conteudos.map(x => x.categoria?.trim()).filter(Boolean))];
+
+    if (!categoriaAtiva && categories.length > 0) {
+        categoriaAtiva = categories[0];
+    }
+
+    if (categoriaAtiva && !categories.includes(categoriaAtiva)) {
+        categoriaAtiva = categories[0] || null;
+    }
+
+    if (categoriaAtiva) {
+        document.getElementById("tituloCategoria").innerText = `🌐 ${categoriaAtiva.toUpperCase()}`;
+        document.getElementById("menuSeçãoNome").innerText = categoriaAtiva;
+
+        const idCat = slug(categoriaAtiva);
+        
+        containerPrincipal.innerHTML = `
+            <div class="categoria">
+                <div id="lista-artigos-${idCat}"></div>
+            </div>
+        `;
+
+        const listaArtigos = document.getElementById(`lista-artigos-${idCat}`);
+        let bannerDefinido = false;
+
+        conteudos.forEach((item, index) => {
+            if (item.categoria?.trim() !== categoriaAtiva) return;
+
+            if (item.imagem && !bannerDefinido) {
+                document.getElementById("bannerImg").src = item.imagem;
+                document.getElementById("bannerArea").classList.add("active");
+                bannerDefinido = true;
+            }
+
+            listaArtigos.innerHTML += `
+                <div class="artigo-bloco">
+                    <h3>${item.titulo}</h3>
+                    <p class="artigo-texto">${item.descricao}</p>
+                    <div class="acoes-bloco admin-only">
+                        <button class="btn-acao admin-only" onclick="moverArtigo(${index}, -1)">▲ Subir</button>
+                        <button class="btn-acao admin-only" onclick="moverArtigo(${index}, 1)">▼ Descer</button>
+                        <button class="btn-acao editar admin-only" onclick="abrirModalEdicao(${index})">Editar</button>
+                        <button class="btn-acao excluir admin-only" onclick="excluir(${index})">Excluir</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        if (!bannerDefinido) {
+            document.getElementById("bannerArea").classList.remove("active");
+        }
+    }
+
+    gerarMenu(categories);
+}
+
+function selecionarCategoria(nomeCategoria) {
+    categoriaAtiva = nomeCategoria;
+    renderizar();
+}
+
+function gerarMenu(categories) {
+    const menu = document.getElementById("menu");
+    menu.innerHTML = "";
+
+    categories.forEach(cat => {
+        const isActive = categoriaAtiva === cat;
+        const activeClass = isActive ? 'active' : '';
+
+        menu.innerHTML += `
+            <div class="menu-item-container ${activeClass}">
+                <button class="cat-btn" onclick="selecionarCategoria('${cat}')">
+                    📄 ${cat}
+                </button>
+                <button class="btn-deletar-cat admin-only" onclick="excluirCategoria('${cat}')" title="Excluir Categoria Inteira">✖</button>
+            </div>
+        `;
+    });
+}
+
+function moverArtigo(index, direcao) {
+    let targetIndex = index + direcao;
+    
+    if (targetIndex < 0 || targetIndex >= conteudos.length) return;
+    if (conteudos[index].categoria !== conteudos[targetIndex].categoria) return;
+
+    let temp = conteudos[index];
+    conteudos[index] = conteudos[targetIndex];
+    conteudos[targetIndex] = temp;
+
+    localStorage.setItem("conteudos", JSON.stringify(conteudos));
+    renderizar();
+}
+
+function excluirCategoria(nomeCategoria) {
+    if(confirm(`Tem certeza de que deseja deletar a categoria "${nomeCategoria}" inteira e TODOS os artigos contidos nela?`)) {
+        conteudos = conteudos.filter(item => item.categoria?.trim() !== nomeCategoria);
+        localStorage.setItem("conteudos", JSON.stringify(conteudos));
+        categoriaAtiva = null;
+        renderizar();
+    }
+}
+
+function abrirModal(id) { 
+    document.getElementById(id).style.display = "flex"; 
+}
+function fecharModal(id) { 
+    document.getElementById(id).style.display = "none"; 
+}
+
+function abrirModalCadastro() {
+    document.getElementById("modalTitulo").innerText = "Novo Conteúdo";
+    document.getElementById("editIndex").value = "";
+    document.getElementById("titulo").value = "";
+    document.getElementById("descricao").value = "";
+    document.getElementById("categoria").value = categoriaAtiva || "";
+    document.getElementById("imagem").value = "";
+    abrirModal('modal');
+}
+
+function abrirModalEdicao(index) {
+    const item = conteudos[index];
+    document.getElementById("modalTitulo").innerText = "Editar Conteúdo";
+    document.getElementById("editIndex").value = index;
+    document.getElementById("titulo").value = item.titulo;
+    document.getElementById("descricao").value = item.descricao;
+    document.getElementById("categoria").value = item.categoria;
+    document.getElementById("imagem").value = item.imagem || "";
+    abrirModal('modal');
+}
+
+function abrirConfig() {
+    document.getElementById("novoNome").value = localStorage.getItem("nomeCorp") || "Wanted Bahia";
+    document.getElementById("novaLogo").value = localStorage.getItem("logoCorp") || "";
+    
+    document.getElementById("corPrincipal").value = localStorage.getItem("corPrincipal") || "#3b82f6";
+    document.getElementById("corFundo").value = localStorage.getItem("corFundo") || "#0c0c0e";
+    document.getElementById("corSidebar").value = localStorage.getItem("corSidebar") || "#121214";
+    document.getElementById("corCard").value = localStorage.getItem("corCard") || "#1c1c1f";
+    
+    abrirModal('config');
+}
+
+function salvarConteudo() {
+    const titulo = document.getElementById("titulo").value;
+    const descricao = document.getElementById("descricao").value;
+    const categoryVal = document.getElementById("categoria").value;
+    const imagem = document.getElementById("imagem").value;
+    const editIndex = document.getElementById("editIndex").value;
+
+    if(!titulo || !categoryVal) {
+        alert("Por favor, preencha o Título e a Categoria.");
+        return;
+    }
+
+    const dadosArtigo = { titulo, descricao, categoria: categoryVal, imagem };
+
+    if (editIndex !== "") {
+        conteudos[parseInt(editIndex)] = dadosArtigo;
+        categoriaAtiva = categoryVal;
+    } else {
+        conteudos.push(dadosArtigo);
+    }
+
+    localStorage.setItem("conteudos", JSON.stringify(conteudos));
+    fecharModal('modal');
+    renderizar();
+}
+
+function excluir(index) {
+    if(confirm("Tem certeza que deseja excluir esta diretriz?")) {
+        conteudos.splice(index, 1);
+        localStorage.setItem("conteudos", JSON.stringify(conteudos));
+        renderizar();
+    }
+}
+
+function salvarConfig() {
+    const nome = document.getElementById("novoNome").value;
+    const logo = document.getElementById("novaLogo").value;
+
+    localStorage.setItem("nomeCorp", nome);
+    localStorage.setItem("logoCorp", logo);
+    localStorage.setItem("corPrincipal", document.getElementById("corPrincipal").value);
+    localStorage.setItem("corFundo", document.getElementById("corFundo").value);
+    localStorage.setItem("corSidebar", document.getElementById("corSidebar").value);
+    localStorage.setItem("corCard", document.getElementById("corCard").value);
+
+    aplicarTema();
+
+    document.getElementById("corpName").innerText = nome || "Wanted Bahia";
+    document.getElementById("logoPreview").src = logo || "https://via.placeholder.com/80";
+
+    fecharModal('config');
+}
+
+function aplicarTema() {
+    document.documentElement.style.setProperty('--cor-destaque', localStorage.getItem('corPrincipal') || '#3b82f6');
+    document.documentElement.style.setProperty('--cor-fundo', localStorage.getItem('corFundo') || '#0c0c0e');
+    document.documentElement.style.setProperty('--cor-sidebar', localStorage.getItem('corSidebar') || '#121214');
+    document.documentElement.style.setProperty('--cor-card', localStorage.getItem('corCard') || '#1c1c1f');
+}
+
+window.onload = () => {
+    aplicarTema();
+    renderizar();
+
+    const nome = localStorage.getItem("nomeCorp");
+    const logo = localStorage.getItem("logoCorp");
+
+    document.getElementById("corpName").innerText = nome || "Wanted Bahia";
+    document.getElementById("logoPreview").src = logo || "https://via.placeholder.com/80";
+}
+</script>
+
+</body>
+</html>
